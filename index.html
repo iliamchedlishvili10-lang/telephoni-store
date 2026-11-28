@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TELEPONI STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#17243a;font-family:Arial,sans-serif}
+header{background:#101d35;color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:25px;font-weight:900;color:#e5bb75}
+nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+button,select{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;font-weight:bold}
+nav button{background:transparent;color:white}
+.hero{padding:65px 7%;background:linear-gradient(120deg,#101d35,#263d61);color:white}
+.hero h1{font-size:clamp(32px,5vw,55px);margin:0 0 15px}
+.hero p{color:#d5deed;font-size:18px}
+.gold{background:#d5a85e;color:#142039}
+main{max-width:1200px;margin:auto;padding:35px 20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.filters button{background:white;color:#17243a}
+.filters button.active{background:#172b4b;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.product{background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px #182c4810}
+.product img{width:100%;height:205px;object-fit:contain;background:#edf1f6;padding:15px}
+.info{padding:17px}
+.info h3{margin:5px 0}
+.price{font-size:22px;font-weight:bold;color:#b17c32;margin:12px 0}
+.muted{color:#718096;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+.primary{background:#172b4b;color:white}
+.secondary{background:#e9edf3;color:#172b4b}
+section{margin:35px 0}
+.panel{background:white;padding:23px;border-radius:16px;margin:20px 0}
+.cart-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee;align-items:center}
+footer{background:#101d35;color:white;padding:35px 7%;line-height:1.9}
+footer a{color:#e5bb75}
+input,textarea{padding:12px;border:1px solid #d8deea;border-radius:8px;width:100%;margin:7px 0 15px;font:inherit}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:15px;z-index:5}
+.modal-box{background:white;border-radius:16px;padding:25px;max-width:500px;width:100%;max-height:90vh;overflow:auto}
+.close{float:right;background:#eee}
+#cartCount{background:#d5a85e;color:#142039;border-radius:20px;padding:3px 8px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">TELEPONI STORE</div>
+ <nav>
+  <button onclick="showProducts()">მაღაზია</button>
+  <button onclick="showCart()">კალათა <span id="cartCount">0</span></button>
+  <button onclick="setLang('ka')">ქარ</button>
+  <button onclick="setLang('en')">ENG</button>
+ </nav>
+</header>
+
+<div class="hero">
+ <h1 id="heroTitle">შენი ახალი ტელეფონი აქ გელოდება!</h1>
+ <p id="heroText">Apple • Samsung • Xiaomi — აირჩიე შენი საყვარელი მოდელი.</p>
+ <button class="gold" onclick="showProducts()">ტელეფონების ნახვა</button>
+</div>
+
+<main>
+ <section id="shop">
+  <h2 id="shopTitle">ჩვენი ტელეფონები</h2>
+  <input id="search" placeholder="მოძებნე მოდელი..." oninput="render()">
+  <div class="filters">
+   <button class="active" onclick="filterBrand('ყველა',this)">ყველა</button>
+   <button onclick="filterBrand('Apple',this)">Apple</button>
+   <button onclick="filterBrand('Samsung',this)">Samsung</button>
+   <button onclick="filterBrand('Xiaomi',this)">Xiaomi</button>
+  </div>
+  <div class="grid" id="products"></div>
+ </section>
+
+ <section id="cartSection" style="display:none">
+  <h2>შენი კალათა / Your Cart</h2>
+  <div class="panel" id="cartItems"></div>
+  <h3 id="total"></h3>
+  <div class="panel">
+   <h3>შეკვეთის გაფორმება / Place Order</h3>
+   <label>სახელი / Name</label>
+   <input id="customer" placeholder="შენი სახელი">
+   <label>საკონტაქტო ნომერი / Phone</label>
+   <input id="customerPhone" type="tel" placeholder="ტელეფონის ნომერი">
+   <label>მისამართი / Address</label>
+   <textarea id="customerAddress" placeholder="მიტანის მისამართი ან მაღაზიიდან გატანა"></textarea>
+   <button class="gold" onclick="order()">შეკვეთის გაგზავნა</button>
+   <p class="muted">შეკვეთა გაიგზავნება WhatsApp-ით, თუ ეს ნომერი WhatsApp-ზეა რეგისტრირებული.</p>
+  </div>
+ </section>
+
+ <section class="panel" id="contact">
+  <h2>კონტაქტი / Contact</h2>
+  <p>📍 თელავი, ალაზნის გამზირი 94</p>
+  <p>📞 <a href="tel:+995555876432">555 876 432</a></p>
+  <p>Facebook: <a href="https://www.facebook.com/search/top?q=ilia%20mchedlishvili" target="_blank">Ilia Mchedlishvili</a></p>
+ </section>
+</main>
+
+<footer>
+ <h2>TELEPONI STORE</h2>
+ <p>შენი სანდო ტელეფონების მაღაზია</p>
+ <p>თელავი, ალაზნის გამზირი 94</p>
+ <p>555 876 432</p>
+ <p>© 2026 TELEPONI STORE</p>
+</footer>
+
+<div class="modal" id="details">
+ <div class="modal-box">
+  <button class="close" onclick="closeDetails()">✕</button>
+  <div id="detailContent"></div>
+ </div>
+</div>
+
+<script>
+const products=[
+ {id:1,brand:"Apple",name:"iPhone 17 Pro Max",ka:"აიფონ 17 პრო მაქსი",price:4299,storage:"256GB",camera:"48MP",battery:"5088 mAh",img:"https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=700"},
+ {id:2,brand:"Apple",name:"iPhone 17 Pro",ka:"აიფონ 17 პრო",price:3799,storage:"256GB",camera:"48MP",battery:"4252 mAh",img:"https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=700"},
+ {id:3,brand:"Apple",name:"iPhone 17",ka:"აიფონ 17",price:2999,storage:"256GB",camera:"48MP",battery:"3692 mAh",img:"https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=700"},
+ {id:4,brand:"Apple",name:"iPhone 16 Pro Max",ka:"აიფონ 16 პრო მაქსი",price:3599,storage:"256GB",camera:"48MP",battery:"4685 mAh",img:"https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=700"},
+ {id:5,brand:"Apple",name:"iPhone 16 Pro",ka:"აიფონ 16 პრო",price:3199,storage:"128GB",camera:"48MP",battery:"3582 mAh",img:"https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=700"},
+ {id:6,brand:"Apple",name:"iPhone 15 Pro Max",ka:"აიფონ 15 პრო მაქსი",price:2899,storage:"256GB",camera:"48MP",battery:"4422 mAh",img:"https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=700"},
+ {id:7,brand:"Samsung",name:"Galaxy S26 Ultra",ka:"გალაქსი S26 ულტრა",price:4499,storage:"256GB",camera:"200MP",battery:"5000 mAh",img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=700"},
+ {id:8,brand:"Samsung",name:"Galaxy S26+",ka:"გალაქსი S26 პლუსი",price:3599,storage:"256GB",camera:"50MP",battery:"4900 mAh",img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=700"},
+ {id:9,brand:"Samsung",name:"Galaxy S26",ka:"გალაქსი S26",price:2999,storage:"256GB",camera:"50MP",battery:"4300 mAh",img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=700"},
+ {id:10,brand:"Samsung",name:"Galaxy S25 Ultra",ka:"გალაქსი S25 ულტრა",price:3699,storage:"256GB",camera:"200MP",battery:"5000 mAh",img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=700"},
+ {id:11,brand:"Samsung",name:"Galaxy S25",ka:"გალაქსი S25",price:2499,storage:"128GB",camera:"50MP",battery:"4000 mAh",img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=700"},
+ {id:12,brand:"Samsung",name:"Galaxy Z Flip7",ka:"გალაქსი Z Flip7",price:3299,storage:"256GB",camera:"50MP",battery:"4300 mAh",img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=700"},
+ {id:13,brand:"Xiaomi",name:"Xiaomi 17 Pro Max",ka:"შაომი 17 პრო მაქსი",price:3299,storage:"512GB",camera:"50MP",battery:"7500 mAh",img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=700"},
+ {id:14,brand:"Xiaomi",name:"Xiaomi 17 Pro",ka:"შაომი 17 პრო",price:2899,storage:"256GB",camera:"50MP",battery:"6300 mAh",img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=700"},
+ {id:15,brand:"Xiaomi",name:"Xiaomi 17",ka:"შაომი 17",price:2399,storage:"256GB",camera:"50MP",battery:"6330 mAh",img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=700"},
+ {id:16,brand:"Xiaomi",name:"Xiaomi 15 Ultra",ka:"შაომი 15 ულტრა",price:3199,storage:"512GB",camera:"200MP",battery:"5410 mAh",img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=700"},
+ {id:17,brand:"Xiaomi",name:"Redmi Note 15 Pro+",ka:"რედმი ნოუთ 15 პრო პლუსი",price:1399,storage:"256GB",camera:"200MP",battery:"6500 mAh",img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=700"},
+ {id:18,brand:"Xiaomi",name:"Redmi Note 15 Pro",ka:"რედმი ნოუთ 15 პრო",price:1099,storage:"256GB",camera:"200MP",battery:"6000 mAh",img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=700"}
+];
+let cart=[];
+let brand="ყველა";
+let lang="ka";
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>(brand==="ყველა"||p.brand===brand)&&(p.name.toLowerCase().includes(q)||p.ka.includes(q)));
+ document.getElementById("products").innerHTML=list.map(p=>`
+ <article class="product">
+ <img src="${p.img}" alt="${p.name}" onerror="this.src='https://placehold.co/400x300?text=Phone'">
+ <div class="info">
+ <span class="muted">${p.brand}</span>
+ <h3>${p.name}</h3>
+ <div class="muted">${p.ka}</div>
+ <div class="price">${p.price.toLocaleString()} ₾</div>
+ <div class="actions">
+ <button class="secondary" onclick="details(${p.id})">დეტალები</button>
+ <button class="primary" onclick="add(${p.id})">კალათაში +</button>
+ </div>
+ </div></article>`).join("");
+}
+function filterBrand(b,el){
+ brand=b;
+ document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
+ el.classList.add("active");
+ render();
+}
+function add(id){
+ cart.push(id);
+ document.getElementById("cartCount").textContent=cart.length;
+ alert("პროდუქტი დაემატა კალათაში!");
+}
+function details(id){
+ const p=products.find(x=>x.id===id);
+ document.getElementById("detailContent").innerHTML=`
+ <h2>${p.name}</h2><p>${p.ka}</p>
+ <img src="${p.img}" style="width:100%;height:180px;object-fit:contain">
+ <h2>${p.price.toLocaleString()} ₾</h2>
+ <p><b>მეხსიერება / Storage:</b> ${p.storage}</p>
+ <p><b>კამერა / Camera:</b> ${p.camera}</p>
+ <p><b>ბატარეა / Battery:</b> ${p.battery}</p>
+ <p>თანამედროვე სმარტფონი ყოველდღიური გამოყენებისთვის. ზუსტი ტექნიკური მონაცემები და კომპლექტაცია შეძენამდე გადაამოწმეთ.</p>
+ <button class="primary" onclick="add(${p.id});closeDetails()">კალათაში დამატება</button>`;
+ document.getElementById("details").style.display="grid";
+}
+function closeDetails(){document.getElementById("details").style.display="none"}
+function showCart(){
+ document.getElementById("shop").style.display="none";
+ document.getElementById("cartSection").style.display="block";
+ drawCart();
+}
+function showProducts(){
+ document.getElementById("shop").style.display="block";
+ document.getElementById("cartSection").style.display="none";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function drawCart(){
+ const counts={};
+ cart.forEach(id=>counts[id]=(counts[id]||0)+1);
+ let total=0;
+ document.getElementById("cartItems").innerHTML=Object.entries(counts).map(([id,n])=>{
+ const p=products.find(x=>x.id==id);total+=p.price*n;
+ return `<div class="cart-row"><span>${p.name} × ${n}</span><b>${(p.price*n).toLocaleString()} ₾</b><button onclick="removeItem(${id})">წაშლა</button></div>`;
+ }).join("")||"კალათა ცარიელია";
+ document.getElementById("total").textContent="ჯამი: "+total.toLocaleString()+" ₾";
+}
+function removeItem(id){
+ const i=cart.indexOf(id);if(i>-1)cart.splice(i,1);
+ document.getElementById("cartCount").textContent=cart.length;
+ drawCart();
+}
+function order(){
+ if(!cart.length){alert("კალათა ცარიელია");return}
+ const name=document.getElementById("customer").value.trim();
+ const phone=document.getElementById("customerPhone").value.trim();
+ const address=document.getElementById("customerAddress").value.trim();
+ if(!name||!phone){alert("შეავსე სახელი და ტელეფონის ნომერი");return}
+ const lines=cart.map(id=>{const p=products.find(x=>x.id===id);return p.name+" - "+p.price+" GEL"}).join("%0A");
+ const total=cart.reduce((s,id)=>s+products.find(p=>p.id===id).price,0);
+ const msg=`გამარჯობა, მინდა შეკვეთა TELEPONI STORE-ში.%0Aსახელი: ${encodeURIComponent(name)}%0Aნომერი: ${encodeURIComponent(phone)}%0Aმისამართი: ${encodeURIComponent(address)}%0Aპროდუქტები:%0A${lines}%0Aჯამი: ${total} GEL`;
+ window.open("https://wa.me/995555876432?text="+msg,"_blank");
+}
+function setLang(l){
+ lang=l;
+ document.getElementById("heroTitle").textContent=l==="en"?"Your new phone is waiting for you!":"შენი ახალი ტელეფონი აქ გელოდება!";
+ document.getElementById("heroText").textContent=l==="en"?"Apple • Samsung • Xiaomi — Find your perfect phone.":"Apple • Samsung • Xiaomi — აირჩიე შენი საყვარელი მოდელი.";
+ document.getElementById("shopTitle").textContent=l==="en"?"Our Smartphones":"ჩვენი ტელეფონები";
+ document.getElementById("search").placeholder=l==="en"?"Search models...":"მოძებნე მოდელი...";
+}
+render();
+</script>
+</body>
+</html>
